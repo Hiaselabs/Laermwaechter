@@ -55,8 +55,16 @@ https://github.com/Hiaselabs/Laermwaechter/releases/download/laermwaechter-lates
 
 Auf dem Telefon öffnen und die Installation aus unbekannter Quelle erlauben. Der Workflow „Build“
 baut bei jedem Push eine neue APK und ersetzt die Datei hinter dem Link. Neue Versionen lassen
-sich über die alte installieren, weil alle mit demselben Schlüssel (`release.keystore`) signiert
-sind.
+sich über die alte installieren, weil alle mit demselben Schlüssel signiert sind.
+
+Der Signaturschlüssel liegt nicht im Repo. Der Workflow erzeugt ihn beim ersten Lauf und legt ihn
+verschlüsselt im Branch `android-signing` ab, das Passwort steht nur im Repository-Secret
+`ANDROID_KEYSTORE_PASSWORD`. Den SHA-256-Fingerabdruck des Schlüssels zeigt jeder Build in seiner
+Zusammenfassung, zu jeder APK gibt es eine `.sha256`-Prüfsumme und einen Herkunftsnachweis:
+`gh attestation verify Laermwaechter.apk -R Hiaselabs/Laermwaechter`.
+
+**Seit 21.12.2026 neuer Schlüssel:** Der alte lag öffentlich im Repo. Wer eine ältere Version hat,
+deinstalliert sie einmal und installiert die neue.
 
 Selbst bauen:
 
