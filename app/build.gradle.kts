@@ -18,20 +18,28 @@ android {
     }
 
     signingConfigs {
-        // Fixed key kept in the repository, so new APKs install over older ones.
-        // Fine for a personal sideloaded app; a Play Store app would keep its key secret.
+        // Der Signaturschlüssel liegt NICHT im Repo. Der Workflow „Build“ erzeugt ihn beim ersten Lauf,
+        // legt ihn verschlüsselt im Branch "android-signing" ab (Passwort nur im Repository-Secret
+        // ANDROID_KEYSTORE_PASSWORD) und reicht ihn hier über Umgebungsvariablen durch.
         create("release") {
-            storeFile = rootProject.file("release.keystore")
-            storePassword = "laermwaechter"
-            keyAlias = "laermwaechter"
-            keyPassword = "laermwaechter"
+            val ks = System.getenv("ANDROID_KEYSTORE_FILE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = "laermwaechter"
+                keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            // Ohne Schlüssel (lokaler Build) entsteht eine unsignierte APK.
+            if (System.getenv("ANDROID_KEYSTORE_FILE") != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 
