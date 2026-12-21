@@ -16,7 +16,7 @@ permissions:
   attestations: write
 
 concurrency:
-  group: laermwaechter-apk
+  group: laermwaechter-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,6 +43,10 @@ jobs:
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::notice::Kein Signaturschlüssel auf diesem Zweig (z. B. Dependabot): APK bleibt unsigniert, nur Tests."
+            exit 0
+          fi
           if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
             echo "::error title=Secret fehlt::Lege unter Settings → Secrets and variables → Actions das Repository-Secret ANDROID_KEYSTORE_PASSWORD an (langes Zufallspasswort) und starte den Lauf neu."
             exit 1
@@ -76,10 +80,11 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew testDebugUnitTest assembleRelease || (sleep 60 && ./gradlew testDebugUnitTest assembleRelease)
-          cp app/build/outputs/apk/release/app-release.apk Laermwaechter.apk
-          rm -f "$ANDROID_KEYSTORE_FILE"
+          cp app/build/outputs/apk/release/app-release*.apk Laermwaechter.apk
+          rm -f "${ANDROID_KEYSTORE_FILE:-/nix}"
 
       - name: APK prüfen, Fingerabdruck und Prüfsumme
+        if: github.ref == 'refs/heads/main'
         run: |
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/apksigner" verify --verbose Laermwaechter.apk
