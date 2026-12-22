@@ -45,17 +45,21 @@ unter Einstellungen → Akku.
 - Android zeigt bei jeder Messung kurz den grünen Mikrofon-Punkt.
 - Nach einem Neustart des Telefons darf die App nicht von selbst starten (Android-Vorgabe für
   Mikrofon-Dienste). Sie zeigt dann eine Benachrichtigung zum Antippen.
-- Es wird nichts aufgenommen oder gespeichert, und die App hat keine Internet-Berechtigung.
+- Es wird nichts aufgenommen oder gespeichert. Ins Internet geht die App nur für Updates: Beim Öffnen
+  fragt sie GitHub nach der neuesten Version. Messwerte werden nie gesendet.
 
 ## Herunterladen und installieren
 
 Fester Download-Link zur neuesten Version (immer dieselbe Adresse):
 
-https://github.com/Hiaselabs/Laermwaechter/releases/download/laermwaechter-latest/Laermwaechter.apk
+https://github.com/Hiaselabs/Laermwaechter/releases/latest/download/Laermwaechter.apk
 
 Auf dem Telefon öffnen und die Installation aus unbekannter Quelle erlauben. Der Workflow „Build“
-baut bei jedem Push eine neue APK und ersetzt die Datei hinter dem Link. Neue Versionen lassen
+baut bei jedem Push auf main eine neue APK und veröffentlicht sie als Release `v1.0.<Build-Nummer>`. Neue Versionen lassen
 sich über die alte installieren, weil alle mit demselben Schlüssel signiert sind.
+
+**Updates in der App:** Gibt es eine neue Version, steht oben „Version X ist da“ mit „Jetzt aktualisieren“
+und „Im Browser laden“. Vor dem Installieren prüft die App Paketname, Version und Signatur.
 
 Der Signaturschlüssel liegt nicht im Repo. Der Workflow erzeugt ihn beim ersten Lauf und legt ihn
 verschlüsselt im Branch `android-signing` ab, das Passwort steht nur im Repository-Secret

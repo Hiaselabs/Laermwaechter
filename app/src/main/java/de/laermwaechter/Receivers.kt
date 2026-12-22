@@ -13,12 +13,12 @@ class TickReceiver : BroadcastReceiver() {
 }
 
 /**
- * Android does not allow a microphone service to start from the background after a reboot,
- * so the user gets a notification to tap instead.
+ * Android does not allow a microphone service to start from the background after a reboot
+ * or an app update, so the user gets a notification to tap instead.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         if (SettingsStore(context).monitoringEnabled) {
             Notifications.createChannels(context)
             Notifications.askForRestart(context)

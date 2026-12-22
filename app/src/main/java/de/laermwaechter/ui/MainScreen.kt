@@ -46,6 +46,24 @@ data class SystemStatus(
     val micDenied: Boolean = false,
 )
 
+data class UpdateStatus(
+    val version: String = "",
+    val message: String = "",
+    val available: Boolean = false,
+    val canInstall: Boolean = false,
+    val checking: Boolean = false,
+    val busy: Boolean = false,
+    val failed: Boolean = false,
+    val hasLog: Boolean = false,
+)
+
+class UpdateActions(
+    val onCheck: () -> Unit,
+    val onInstall: () -> Unit,
+    val onBrowser: () -> Unit,
+    val onCopyLog: () -> Unit,
+)
+
 private val DURATIONS_SEC = listOf(0, 30, 60, 180, 300, 600)
 private val COOLDOWNS_MIN = listOf(5, 15, 30, 60)
 private val INTERVALS_SEC = listOf(5, 10, 15, 30, 60, 120, 300)
@@ -61,6 +79,8 @@ fun MainScreen(
     onOpenAppSettings: () -> Unit,
     onAllowBackground: () -> Unit,
     onAllowExactAlarms: () -> Unit,
+    update: UpdateStatus,
+    updateActions: UpdateActions,
 ) {
     Scaffold { insets ->
         Column(
@@ -72,6 +92,8 @@ fun MainScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+
+            if (update.available) UpdateCard(update, updateActions)
 
             LevelCard(snapshot, settings, onToggle)
 
@@ -105,6 +127,7 @@ fun MainScreen(
             WarningSettings(settings, onSettingsChange)
             MeasuringSettings(settings, onSettingsChange)
             CalibrationSettings(settings, onSettingsChange)
+            VersionCard(update, updateActions)
 
             Text(
                 stringResource(R.string.privacy_note),
@@ -201,6 +224,45 @@ private fun HintCard(title: Int, text: Int, button: Int, onClick: () -> Unit) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
             FilledTonalButton(onClick = onClick) { Text(stringResource(button)) }
+        }
+    }
+}
+
+/** Shown at the top when GitHub has a newer version. */
+@Composable
+private fun UpdateCard(update: UpdateStatus, actions: UpdateActions) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.update_title), style = MaterialTheme.typography.titleMedium)
+            Text(update.message, style = MaterialTheme.typography.bodyMedium)
+            if (update.canInstall) {
+                Button(onClick = actions.onInstall, enabled = !update.busy, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (update.failed) R.string.update_retry else R.string.update_install))
+                }
+            }
+            OutlinedButton(onClick = actions.onBrowser, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.update_browser))
+            }
+        }
+    }
+}
+
+@Composable
+private fun VersionCard(update: UpdateStatus, actions: UpdateActions) {
+    Section(R.string.section_version) {
+        Text(
+            stringResource(R.string.update_installed, update.version),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        if (update.message.isNotEmpty()) Help(update.message)
+        FilledTonalButton(onClick = actions.onCheck, enabled = !update.checking && !update.busy) {
+            Text(stringResource(R.string.update_check))
+        }
+        if (update.hasLog) {
+            OutlinedButton(onClick = actions.onCopyLog) { Text(stringResource(R.string.update_copy_log)) }
         }
     }
 }

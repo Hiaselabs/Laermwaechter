@@ -103,13 +103,28 @@ jobs:
         with:
           subject-path: Laermwaechter.apk
 
-      - name: Als Release veröffentlichen (fester Download-Link)
+      - name: Release mit Versionsnummer veröffentlichen (danach fragt die App)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="1.0.${{ github.run_number }}"
+          NOTES="Automatisch gebaut aus ${GITHUB_SHA::7}. Einfach über die installierte App drüberinstallieren, die Einstellungen bleiben erhalten. Wer noch eine Version von vor dem 21.12.2026 hat, deinstalliert sie einmal (neuer Signaturschlüssel)."
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" Laermwaechter.apk Laermwaechter.apk.sha256 --clobber
+          else
+            gh release create "v$V" Laermwaechter.apk Laermwaechter.apk.sha256 --target "$GITHUB_SHA" \
+              --title "Lärmwächter $V" --notes "$NOTES" --latest
+          fi
+
+      # Alte Adresse weiter bedienen, damit bestehende Links die neueste Version liefern
+      - name: Alten Download-Link aktualisieren
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TITLE="Lärmwächter – Android (Build ${{ github.run_number }})"
-          NOTES="Automatisch gebaut aus ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Auf dem Handy Laermwaechter.apk herunterladen und öffnen. Neue Versionen lassen sich über die alte installieren. Seit 21.12.2026 neuer Signaturschlüssel: Wer eine ältere Version hat, deinstalliert sie einmal. Prüfsumme in Laermwaechter.apk.sha256."
+          NOTES="Automatisch gebaut aus ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Auf dem Handy Laermwaechter.apk herunterladen und öffnen. Neue Versionen lassen sich über die alte installieren. Seit 21.12.2026 neuer Signaturschlüssel: Wer eine Version von davor hat, deinstalliert sie einmal. Prüfsumme in Laermwaechter.apk.sha256."
           if gh release view laermwaechter-latest >/dev/null 2>&1; then
             # Datei austauschen statt Release zu löschen: der Link bleibt gültig
             gh release upload laermwaechter-latest Laermwaechter.apk Laermwaechter.apk.sha256 --clobber

@@ -2,6 +2,8 @@ package de.laermwaechter
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -22,6 +24,8 @@ import de.laermwaechter.core.SettingsStore
 import de.laermwaechter.ui.AppTheme
 import de.laermwaechter.ui.MainScreen
 import de.laermwaechter.ui.SystemStatus
+import de.laermwaechter.ui.UpdateActions
+import de.laermwaechter.ui.UpdateStatus
 
 class MainActivity : ComponentActivity() {
 
@@ -29,6 +33,9 @@ class MainActivity : ComponentActivity() {
     private var settings by mutableStateOf(Settings())
     private var status by mutableStateOf(SystemStatus())
     private var micDenied by mutableStateOf(false)
+    private var update by mutableStateOf(UpdateStatus())
+    private var updateUrl: String? = null
+    private lateinit var updater: Updater
 
     private val permissionRequest =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -46,6 +53,10 @@ class MainActivity : ComponentActivity() {
         store = SettingsStore(this)
         settings = store.load()
         Notifications.createChannels(this)
+        updater = Updater(this, ::onUpdateStatus)
+        updater.logCrashes()
+        updater.register()
+        update = UpdateStatus(version = updater.version(), hasLog = updater.readLog().isNotEmpty())
 
         setContent {
             val snapshot by MonitorState.snapshot.collectAsState()
@@ -62,10 +73,26 @@ class MainActivity : ComponentActivity() {
                     onOpenAppSettings = ::openAppSettings,
                     onAllowBackground = ::requestBatteryExemption,
                     onAllowExactAlarms = ::requestExactAlarms,
+                    update = update,
+                    updateActions = UpdateActions(
+                        onCheck = { checkUpdate(manual = true) },
+                        onInstall = {
+                            update = update.copy(busy = true, message = getString(R.string.update_starting))
+                            updater.installUpdate(updateUrl)
+                        },
+                        onBrowser = { openReleases() },
+                        onCopyLog = ::copyLog,
+                    ),
                 )
             }
         }
         handleAutostart(intent)
+        checkUpdate(manual = false)
+    }
+
+    override fun onDestroy() {
+        updater.unregister()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -119,6 +146,44 @@ class MainActivity : ComponentActivity() {
             batteryOptimized = !getSystemService(PowerManager::class.java)
                 .isIgnoringBatteryOptimizations(packageName),
         )
+    }
+
+    /** Asks GitHub for the newest release. Automatic checks stay silent unless there is something new. */
+    private fun checkUpdate(manual: Boolean) {
+        if (manual) update = update.copy(checking = true, message = getString(R.string.update_checking))
+        updater.check { version, url, message ->
+            updateUrl = url
+            update = update.copy(
+                checking = false,
+                available = version != null,
+                canInstall = url != null,
+                message = if (manual || version != null) message else update.message,
+            )
+        }
+    }
+
+    private fun onUpdateStatus(state: String, message: String) {
+        update = update.copy(
+            message = message,
+            busy = state == "progress" || state == "confirm",
+            available = update.available && state != "done",
+            failed = state == "error",
+            hasLog = updater.readLog().isNotEmpty(),
+        )
+    }
+
+    private fun openReleases() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updater.RELEASES)))
+        } catch (_: Exception) {
+            update = update.copy(message = getString(R.string.update_no_browser))
+        }
+    }
+
+    private fun copyLog() {
+        getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), updater.readLog()))
+        update = update.copy(message = getString(R.string.update_log_copied))
     }
 
     private fun openAppSettings() = open(

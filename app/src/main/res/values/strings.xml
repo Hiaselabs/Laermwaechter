@@ -92,5 +92,19 @@
     <string name="setting_calibration_value">%1$s dB</string>
     <string name="setting_calibration_help">Handy-Mikrofone sind nicht geeicht und weichen oft um einige dB ab. Vergleiche mit einem Schallpegelmesser oder einer Apple Watch und gleiche den Unterschied hier aus.</string>
 
-    <string name="privacy_note">Es wird nichts aufgenommen oder gespeichert. Die App berechnet nur die Lautstärke und hat keinen Internetzugriff.</string>
+    <!-- Update -->
+    <string name="section_version">Version und Updates</string>
+    <string name="update_title">Neue Version</string>
+    <string name="update_installed">Installiert: %1$s</string>
+    <string name="update_check">Nach Update suchen</string>
+    <string name="update_checking">Frage GitHub …</string>
+    <string name="update_starting">Starte Update …</string>
+    <string name="update_install">Jetzt aktualisieren</string>
+    <string name="update_retry">Nochmal versuchen</string>
+    <string name="update_browser">Im Browser laden</string>
+    <string name="update_copy_log">Fehlerprotokoll kopieren</string>
+    <string name="update_log_copied">Fehlerprotokoll kopiert.</string>
+    <string name="update_no_browser">Kein Browser gefunden.</string>
+
+    <string name="privacy_note">Es wird nichts aufgenommen oder gespeichert. Die App berechnet nur die Lautstärke. Ins Internet geht sie nur, um bei GitHub nach einer neuen Version zu fragen und sie zu laden. Messwerte werden nie gesendet.</string>
 </resources>
