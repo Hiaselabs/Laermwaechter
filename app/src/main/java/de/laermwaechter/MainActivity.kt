@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
     private fun handleAutostart(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_AUTOSTART, false) == true) {
             intent.removeExtra(EXTRA_AUTOSTART)
-            if (!MonitorState.snapshot.value.running) startMonitoring()
+            if (StartToken.isOurs(this, intent) && !MonitorState.snapshot.value.running) startMonitoring()
         }
     }
 

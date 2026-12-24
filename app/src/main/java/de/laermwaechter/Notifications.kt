@@ -162,6 +162,7 @@ object Notifications {
             if (autostart) 2 else 0,
             Intent(context, MainActivity::class.java)
                 .putExtra(MainActivity.EXTRA_AUTOSTART, autostart)
+                .let { if (autostart) StartToken.sign(context, it) else it }
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
