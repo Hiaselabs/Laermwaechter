@@ -80,3 +80,7 @@ Die APK liegt danach unter `app/build/outputs/apk/release/app-release.apk`.
 
 Mindestens Android 8.0. Die App nutzt die Berechtigung `USE_EXACT_ALARM`; für eine Veröffentlichung
 im Play Store müsste sie durch `SCHEDULE_EXACT_ALARM` ersetzt werden.
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE).
