@@ -98,8 +98,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          NL=$'\n'
           V="1.0.${{ github.run_number }}"
-          NOTES="Automatisch gebaut aus ${GITHUB_SHA::7}. Einfach über die installierte App drüberinstallieren, die Einstellungen bleiben erhalten. Wer noch eine Version von vor dem 21.12.2026 hat, deinstalliert sie einmal (neuer Signaturschlüssel)."
+          NOTES="Automatisch gebaut aus ${GITHUB_SHA::7}. Einfach über die installierte App drüberinstallieren, die Einstellungen bleiben erhalten. Wer noch eine Version von vor dem 21.12.2026 hat, deinstalliert sie einmal (neuer Signaturschlüssel).${NL}${NL}Passt über installierte Apps mit Schlüssel (SHA-256): eb128bd9369c137809e827cd3772ffa69c8b9cc76f3cdccbc2ba8cd9e3d2a728"
           if gh release view "v$V" >/dev/null 2>&1; then
             gh release upload "v$V" Laermwaechter.apk Laermwaechter.apk.sha256 --clobber
           else
