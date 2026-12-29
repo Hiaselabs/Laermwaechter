@@ -13,6 +13,9 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Ab core 1.17 wird ein neueres Android-Bauwerkzeug nötig (1.20 braucht das Android Gradle Plugin 9.1). Beim Umstieg darauf diese Zeilen löschen.
+      - dependency-name: "androidx.core:core*"
+        update-types: ["version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
